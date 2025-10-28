@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI စရိုက်လက္ခဏာ စစ်တမ်း</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        .question-text {
+            color: #1f2937;
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+        .option-button {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            margin-top: 15px;
+            border-radius: 10px;
+            background-color: #e5e7eb;
+            color: #1f2937;
+            font-weight: 500;
+            text-align: left;
+            transition: background-color 0.2s, transform 0.1s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .option-button:hover {
+            background-color: #d1d5db;
+        }
+        .option-button.selected {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #1d4ed8;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="test-container">
+        <h1 class="text-2xl font-bold text-center mb-6 text-indigo-600">MBTI စရိုက်လက္ခဏာ စစ်တမ်း</h1>
+        <p id="progress-text" class="text-sm text-gray-500 mb-4 text-center">မေးခွန်း: ၁/၁၆</p>
+        <div class="bg-gray-100 rounded-full h-2.5 mb-6">
+            <div id="progress-bar" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+
+        <div id="question-card" class="bg-white p-6 rounded-xl border border-gray-200 shadow-md">
+            <p id="question-text" class="question-text mb-4">မေးခွန်း တင်နေပါသည်။</p>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <button id="next-button" onclick="nextQuestion()" class="w-full mt-8 py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:bg-indigo-700 transition duration-200 disabled:opacity-50" disabled>
+            နောက်တစ်ဆင့်
+        </button>
+    </div>
+
+    <div id="result-container" class="hidden">
+        <h2 class="text-3xl font-extrabold text-center mb-6 text-green-600">သင့်ရဲ့ MBTI ပုံစံ</h2>
+        <div id="result-box" class="p-8 bg-green-50 rounded-xl border-4 border-green-300 shadow-xl text-center">
+            <p class="text-5xl font-black mb-4 text-green-800" id="final-type">XXXX</p>
+            <p class="text-lg font-semibold text-gray-700 mb-4" id="type-name">စရိုက်လက္ခဏာ အမည်</p>
+            <p class="text-gray-600 text-base leading-relaxed" id="type-description">အကျဉ်းချုပ် ဖော်ပြချက်</p>
+        </div>
+        <button onclick="restartTest()" class="w-full mt-8 py-3 bg-gray-500 text-white font-semibold rounded-xl shadow-lg hover:bg-gray-600 transition duration-200">
+            ပြန်လည်စတင်ရန်
+        </button>
+    </div>
+</div>
+
+<script>
+    // MBTI စစ်တမ်းအတွက် မေးခွန်းများနှင့် အဖြေများ (၁၆ ခု)
+    const questions = [
+        {
+            text: "လူအများနဲ့ အချိန်ဖြုန်းပြီးမှ အားအင်ပြန်ပြည့်သလား၊ ဒါမှမဟုတ် တစ်ယောက်တည်း အချိန်ဖြုန်းပြီးမှ အားအင်ပြန်ပြည့်သလား။ (သင့်ကို ဘယ်အရာက ပိုပြီး အားအင်ဖြည့်ပေးပါသလဲ။)",
+            options: [
+                { text: "လူအများနဲ့ အချိန်ဖြုန်းခြင်း (E)", dichotomy: 'E' },
+                { text: "တစ်ယောက်တည်း အချိန်ဖြုန်းခြင်း (I)", dichotomy: 'I' }
+            ]
+        },
+        {
+            text: "စကားပြောဆိုမှုတစ်ခုကို စတင်ဖို့ သင်ကပဲ များသောအားဖြင့် ဦးဆောင်သလား။",
+            options: [
+                { text: "ဟုတ်တယ်၊ ကျွန်တော်ကပဲ စကားစပြောဖို့ ပိုလွယ်ကူတယ် (E)", dichotomy: 'E' },
+                { text: "မဟုတ်ဘူး၊ တစ်ခြားသူတွေ စပြောတာကို ပိုနှစ်သက်တယ် (I)", dichotomy: 'I' }
+            ]
+        },
+        {
+            text: "သင့်ခံစားချက်တွေကို အတွင်းထဲမှာပဲ ထားတတ်သလား၊ ဒါမှမဟုတ် ပွင့်ပွင့်လင်းလင်း ဖော်ပြတတ်သလား။",
+            options: [
+                { text: "ပွင့်ပွင့်လင်းလင်း ဖော်ပြတတ်တယ် (E)", dichotomy: 'E' },
+                { text: "အတွင်းထဲမှာပဲ ထားတတ်တယ် (I)", dichotomy: 'I' }
+            ]
+        },
+        {
+            text: "လူမှုပွဲတွေ၊ အဖြစ်အပျက်တွေမှာ သင်ဟာ တက်ကြွပြီး အာရုံစိုက်ခံရသူ ဖြစ်သလား။",
+            options: [
+                { text: "ဟုတ်တယ်၊ ကျွန်တော်ကပဲ စိတ်လှုပ်ရှားမှုကို ယူဆောင်လာတယ် (E)", dichotomy: 'E' },
+                { text: "မဟုတ်ဘူး၊ ကျွန်တော်ကပဲ နောက်မှာနေပြီး လေ့လာကြည့်ရှုတတ်တယ် (I)", dichotomy: 'I' }
+            ]
+        },
+        {
+            text: "သင့်ပတ်ဝန်းကျင်က လက်တွေ့ကျတဲ့အရာတွေ၊ အချက်အလက်တွေကို ပိုအာရုံစိုက်သလား၊ ဒါမှမဟုတ် ဖြစ်နိုင်ခြေအသစ်တွေနဲ့ သဘောတရားတွေကို ပိုအာရုံစိုက်သလား။",
+            options: [
+                { text: "လက်တွေ့ကျတဲ့အရာတွေနဲ့ အချက်အလက်များ (S)", dichotomy: 'S' },
+                { text: "ဖြစ်နိုင်ခြေအသစ်တွေနဲ့ သဘောတရားများ (N)", dichotomy: 'N' }
+            ]
+        },
+        {
+            text: "သင်ဟာ ခြေလှမ်းအသေးစိတ်တွေကို တစ်ဆင့်ချင်းစီ လိုက်လုပ်ရတာကို ကြိုက်သလား၊ ဒါမှမဟုတ် ခြုံငုံတဲ့ပုံစံကြီးကို မြင်ပြီးမှ စလုပ်ရတာကို ကြိုက်သလား။",
+            options: [
+                { text: "တစ်ဆင့်ချင်းစီ စနစ်တကျ လုပ်ရတာကို ကြိုက်တယ် (S)", dichotomy: 'S' },
+                { text: "ခြုံငုံတဲ့ ရည်ရွယ်ချက်ကို မြင်ပြီး လွတ်လပ်စွာ လုပ်ချင်တယ် (N)", dichotomy: 'N' }
+            ]
+        },
+        {
+            text: "သင်ဟာ အတိတ်က အတွေ့အကြုံတွေနဲ့ လက်ရှိအခြေအနေကို ပိုပြီး ယုံကြည်အားကိုးသလား၊ ဒါမှမဟုတ် အနာဂတ်အတွက် စိတ်ကူးယဉ်မှုတွေကို ပိုအားကိုးသလား။",
+            options: [
+                { text: "အတိတ်က အတွေ့အကြုံတွေနဲ့ လက်ရှိအခြေအနေ (S)", dichotomy: 'S' },
+                { text: "အနာဂတ်အတွက် စိတ်ကူးယဉ်မှုတွေ (N)", dichotomy: 'N' }
+            ]
+        },
+        {
+            text: "စာရေးတဲ့အခါ ဒါမှမဟုတ် စကားပြောတဲ့အခါ တိကျသေချာပြီး တိုက်ရိုက်ပြောဆိုတတ်သလား၊ ဒါမှမဟုတ် အနက်အဓိပ္ပာယ်များစွာပါတဲ့ စကားလုံးတွေကို သုံးတတ်သလား။",
+            options: [
+                { text: "တိကျသေချာပြီး တိုက်ရိုက်ပြောဆိုခြင်း (S)", dichotomy: 'S' },
+                { text: "အနက်အဓိပ္ပာယ်များစွာပါတဲ့ စကားလုံးများ သုံးခြင်း (N)", dichotomy: 'N' }
+            ]
+        },
+        {
+            text: "ဆုံးဖြတ်ချက်ချတဲ့အခါ ကျိုးကြောင်းဆီလျော်မှုနဲ့ ဘက်မလိုက်မှုကို ပိုအားကိုးသလား၊ ဒါမှမဟုတ် သင့်ရဲ့တန်ဖိုးတွေနဲ့ တခြားသူတွေကို ဘယ်လိုသက်ရောက်မှုရှိမလဲဆိုတာကို ပိုအားကိုးသလား။",
+            options: [
+                { text: "ကျိုးကြောင်းဆီလျော်မှုနှင့် ဘက်မလိုက်ခြင်း (T)", dichotomy: 'T' },
+                { text: "တန်ဖိုးတွေနှင့် တခြားသူများအပေါ် သက်ရောက်မှု (F)", dichotomy: 'F' }
+            ]
+        },
+        {
+            text: "တခြားသူတွေရဲ့ ခံစားချက်တွေကို နားလည်ပြီး စာနာပေးဖို့က သင့်အတွက် ပိုအရေးကြီးသလား၊ ဒါမှမဟုတ် ပြဿနာရဲ့ အကြောင်းရင်းကို ရှာဖွေဖို့က ပိုအရေးကြီးသလား။",
+            options: [
+                { text: "ပြဿနာရဲ့ အကြောင်းရင်းကို ရှာဖွေပြီး ဖြေရှင်းဖို့ (T)", dichotomy: 'T' },
+                { text: "ခံစားချက်တွေကို နားလည်ပြီး စာနာပေးဖို့ (F)", dichotomy: 'F' }
+            ]
+        },
+        {
+            text: "အပြန်အလှန်ပြောဆိုတဲ့အခါ အမြဲတမ်းယဉ်ကျေးဖို့က သင့်အတွက် အရေးကြီးသလား၊ ဒါမှမဟုတ် အမှန်တရားကို ပွင့်ပွင့်လင်းလင်း ပြောဖို့က ပိုအရေးကြီးသလား။",
+            options: [
+                { text: "အမှန်တရားကို ပွင့်ပွင့်လင်းလင်း ပြောဖို့က ပိုအရေးကြီးတယ် (T)", dichotomy: 'T' },
+                { text: "အမြဲတမ်းယဉ်ကျေးဖို့က ပိုအရေးကြီးတယ် (F)", dichotomy: 'F' }
+            ]
+        },
+        {
+            text: "သူငယ်ချင်းတစ်ဦးက စိတ်မကောင်းဖြစ်နေရင်၊ သူတို့ကို နှစ်သိမ့်ပေးဖို့ ကြိုးစားမလား၊ ဒါမှမဟုတ် ပြဿနာကိုဖြေရှင်းဖို့ လက်တွေ့ကျတဲ့ အကြံဉာဏ်ပေးမလား။",
+            options: [
+                { text: "ပြဿနာကိုဖြေရှင်းဖို့ လက်တွေ့ကျတဲ့ အကြံဉာဏ်ပေးခြင်း (T)", dichotomy: 'T' },
+                { text: "သူတို့ကို နားထောင်ပြီး နှစ်သိမ့်ပေးခြင်း (F)", dichotomy: 'F' }
+            ]
+        },
+        {
+            text: "သင်ဟာ ဘဝကို စီစဉ်ထားတဲ့၊ စနစ်တကျရှိတဲ့ဘဝကို ပိုကြိုက်သလား၊ ဒါမှမဟုတ် ပြောင်းလွယ်ပြင်လွယ်ရှိတဲ့၊ ရုတ်တရက်ပေါ်လာတဲ့ဘဝကို ပိုကြိုက်သလား။",
+            options: [
+                { text: "စီစဉ်ထားတဲ့၊ စနစ်တကျရှိတဲ့ဘဝ (J)", dichotomy: 'J' },
+                { text: "ပြောင်းလွယ်ပြင်လွယ်ရှိတဲ့၊ ရုတ်တရက်ပေါ်လာတဲ့ဘဝ (P)", dichotomy: 'P' }
+            ]
+        },
+        {
+            text: "သတ်မှတ်ရက်တစ်ခုရဲ့ အနီးကပ်မှ အလုပ်လုပ်ရတာကို သဘောကျသလား၊ ဒါမှမဟုတ် အချိန်မီပြီးစီးအောင် ကြိုတင်လုပ်ဆောင်ထားရတာကို ပိုကြိုက်သလား။",
+            options: [
+                { text: "အချိန်မီပြီးစီးအောင် ကြိုတင်လုပ်ဆောင်ထားရတာကို ပိုကြိုက်တယ် (J)", dichotomy: 'J' },
+                { text: "သတ်မှတ်ရက်ရဲ့ အနီးကပ်မှ အလုပ်လုပ်ရတာကို ပိုသဘောကျတယ် (P)", dichotomy: 'P' }
+            ]
+        },
+        {
+            text: "အစီအစဉ်တစ်ခုကို သတ်မှတ်ပြီးတာနဲ့၊ အဲဒီအစီအစဉ်ကို တသမတ်တည်း လိုက်နာဖို့က သင့်အတွက် ပိုလွယ်ကူသလား။",
+            options: [
+                { text: "ဟုတ်တယ်၊ အစီအစဉ်အတိုင်း လိုက်နာဖို့က လွယ်ကူတယ် (J)", dichotomy: 'J' },
+                { text: "မဟုတ်ဘူး၊ အစီအစဉ်ကို ပြောင်းလဲဖို့ အမြဲတမ်း အဆင်သင့်ရှိတယ် (P)", dichotomy: 'P' }
+            ]
+        },
+        {
+            text: "ရွေးချယ်စရာတွေကို အမြန်ဆုံး ဆုံးဖြတ်ချင်သလား၊ ဒါမှမဟုတ် ဆုံးဖြတ်ချက် မချခင် ရွေးချယ်စရာအားလုံးကို ဖွင့်ထားချင်သလား။",
+            options: [
+                { text: "အမြန်ဆုံး ဆုံးဖြတ်ချက်ချပြီး ရှေ့ဆက်ချင်တယ် (J)", dichotomy: 'J' },
+                { text: "ဆုံးဖြတ်ချက် မချခင် အချိန်ယူပြီး ရွေးချယ်စရာအားလုံးကို ဖွင့်ထားချင်တယ် (P)", dichotomy: 'P' }
+            ]
+        }
+    ];
+
+    // ရမှတ်များကို မှတ်သားထားမည့် နေရာ
+    let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    let currentQuestionIndex = 0;
+    let selectedOption = null;
+
+    // UI Element References
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextButton = document.getElementById('next-button');
+    const progressText = document.getElementById('progress-text');
+    const progressBar = document.getElementById('progress-bar');
+    const testContainer = document.getElementById('test-container');
+    const resultContainer = document.getElementById('result-container');
+
+    // စစ်တမ်းကို စတင်ရန်
+    function startTest() {
+        scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        currentQuestionIndex = 0;
+        selectedOption = null;
+        testContainer.classList.remove('hidden');
+        resultContainer.classList.add('hidden');
+        nextButton.disabled = true;
+        loadQuestion(currentQuestionIndex);
+    }
+
+    // မေးခွန်းတစ်ခုကို UI တွင် တင်ရန်
+    function loadQuestion(index) {
+        if (index >= questions.length) {
+            calculateResult();
+            return;
+        }
+
+        const q = questions[index];
+        questionText.textContent = q.text;
+        optionsContainer.innerHTML = '';
+        selectedOption = null;
+        nextButton.disabled = true;
+
+        progressText.textContent = `မေးခွန်း: ${index + 1}/${questions.length}`;
+        progressBar.style.width = `${((index) / questions.length) * 100}%`;
+
+
+        q.options.forEach((option, optionIndex) => {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.textContent = option.text;
+            button.dataset.dichotomy = option.dichotomy;
+            button.onclick = () => selectOption(button, option.dichotomy);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    // အဖြေတစ်ခုကို ရွေးချယ်သောအခါ
+    function selectOption(button, dichotomy) {
+        // Clear previous selection
+        Array.from(optionsContainer.children).forEach(btn => {
+            btn.classList.remove('selected');
+        });
+
+        // Set new selection
+        button.classList.add('selected');
+        selectedOption = dichotomy;
+        nextButton.disabled = false;
+    }
+
+    // နောက်တစ်ဆင့် မေးခွန်းသို့ သွားရန်
+    function nextQuestion() {
+        if (selectedOption) {
+            // Update score
+            scores[selectedOption]++;
+
+            // Move to next question
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion(currentQuestionIndex);
+            } else {
+                // Final question answered
+                progressBar.style.width = '100%';
+                calculateResult();
+            }
+        } else {
+            // Should not happen as button is disabled, but good practice
+            console.error("Please select an option.");
+        }
+    }
+
+    // ရလဒ် တွက်ချက်ခြင်း
+    function calculateResult() {
+        const type = [
+            scores.E > scores.I ? 'E' : 'I',
+            scores.S > scores.N ? 'S' : 'N',
+            scores.T > scores.F ? 'T' : 'F',
+            scores.J > scores.P ? 'J' : 'P'
+        ].join('');
+
+        displayResult(type);
+    }
+
+    // MBTI အမျိုးအစား ဖော်ပြချက်များ (အကျဉ်းချုပ်)
+    const mbtiDescriptions = {
+        ISTJ: { name: "တာဝန်ယူတတ်သော ကျွမ်းကျင်သူ (Logistician)", desc: "သူတို့သည် အချက်အလက်များကို အခြေခံ၍ ကျိုးကြောင်းဆီလျော်စွာ ဆုံးဖြတ်တတ်ပြီး၊ စနစ်တကျနှင့် တာဝန်ကျေပွန်စွာ လုပ်ဆောင်တတ်သူများ ဖြစ်ပါသည်။" },
+        ISFJ: { name: "ကာကွယ်ပေးတတ်သော သူရဲကောင်း (Defender)", desc: "သူတို့သည် နွေးထွေးပြီး စိတ်ရှည်သည်းခံကာ၊ တခြားသူများကို ကူညီစောင့်ရှောက်လိုစိတ် ပြင်းပြပါသည်။" },
+        INFJ: { name: "စိတ်ကူးယဉ်တတ်သော လမ်းပြ (Advocate)", desc: "သူတို့သည် တိတ်ဆိတ်ငြိမ်သက်သော်လည်း အတွေးအခေါ်ကြွယ်ဝပြီး၊ ကိုယ်ပိုင်တန်ဖိုးများဖြင့် လောကကို အဓိပ္ပာယ်ရှိစေချင်သူများ ဖြစ်ပါသည်။" },
+        INTJ: { name: "ဗျူဟာမြောက်သော အတွေးသမား (Architect)", desc: "သူတို့သည် အရာရာကို စီမံခန့်ခွဲတတ်ပြီး၊ စနစ်များကို ဖန်တီးကာ ရှုပ်ထွေးသော ပြဿနာများကို ဖြေရှင်းရာတွင် ထူးချွန်ပါသည်။" },
+        ISTP: { name: "ကျွမ်းကျင်လက်သမား (Virtuoso)", desc: "သူတို့သည် လက်တွေ့လုပ်ဆောင်မှုများကို နှစ်သက်ပြီး၊ စူးစမ်းလိုစိတ်များပြားကာ၊ ချက်ချင်းဖြစ်ပေါ်လာသော ပြဿနာများကို ဖြေရှင်းရာတွင် အလွန်ကောင်းမွန်ပါသည်။" },
+        ISFP: { name: "စူးစမ်းလေ့လာသူ (Adventurer)", desc: "သူတို့သည် လွတ်လပ်မှုကို ချစ်မြတ်နိုးပြီး၊ လက်ရှိကာလကို အာရုံစိုက်ကာ၊ အနုပညာနှင့် သဘာဝအလှတရားများကို ခံစားတတ်ပါသည်။" },
+        INFP: { name: "ကြားခံသူ (Mediator)", desc: "သူတို့သည် စိတ်ကူးယဉ်တတ်ပြီး တည်ငြိမ်သောအသွင်ရှိကာ၊ ကိုယ်ချင်းစာတရားကြီးမားပြီး၊ စစ်မှန်သော အဓိပ္ပာယ်ကို ရှာဖွေသူများ ဖြစ်ပါသည်။" },
+        INTP: { name: "ယုတ္တိဗေဒသမား (Logician)", desc: "သူတို့သည် ဆန်းကြယ်သော အယူအဆများနှင့် အတွေးအခေါ်များကို စိတ်ဝင်စားပြီး၊ အသိပညာကို အမြဲတမ်း ရှာဖွေနေတတ်ပါသည်။" },
+        ESTP: { name: "တက်ကြွသော စွန့်စားသူ (Entrepreneur)", desc: "သူတို့သည် စွမ်းအင်ပြည့်ဝပြီး လူအများကြားတွင် ပျော်ရွှင်စွာ နေထိုင်တတ်ကာ၊ လက်တွေ့အခြေအနေများကို လျင်မြန်စွာ ကိုင်တွယ်ဖြေရှင်းတတ်ပါသည်။" },
+        ESFP: { name: "ဖျော်ဖြေရေးသမား (Entertainer)", desc: "သူတို့သည် အသက်ဝင်လှုပ်ရှားပြီး၊ ပျော်ရွှင်မှုကို ဦးစားပေးကာ၊ လူအများကို ဆွဲဆောင်နိုင်သော လူမှုဆက်ဆံရေးစွမ်းရည် ရှိပါသည်။" },
+        ENFP: { name: "လှုံ့ဆော်ပေးသူ (Campaigner)", desc: "သူတို့သည် စိတ်အားထက်သန်ပြီး တီထွင်ဖန်တီးနိုင်စွမ်းရှိကာ၊ လူအများနှင့် ပေါင်းသင်းရသည်ကို နှစ်သက်ပြီး၊ ဘဝကို ပျော်ရွှင်စွာ ဖြတ်သန်းတတ်ပါသည်။" },
+        ENTP: { name: "စိတ်ပညာရှင် (Debater)", desc: "သူတို့သည် ထက်မြက်ပြီး စကားအပြောအဆို ကျွမ်းကျင်ကာ၊ စိန်ခေါ်မှုများကို နှစ်သက်ပြီး၊ အယူအဆအသစ်များ ဖန်တီးရာတွင် ထူးချွန်ပါသည်။" },
+        ESTJ: { name: "အုပ်ချုပ်သူ (Executive)", desc: "သူတို့သည် စည်းကမ်းရှိပြီး၊ အစဉ်အလာကို တန်ဖိုးထားကာ၊ အဖွဲ့အစည်းများကို စနစ်တကျ ဦးဆောင်နိုင်စွမ်း ရှိပါသည်။" },
+        ESFJ: { name: "သံတမန် (Consul)", desc: "သူတို့သည် လူမှုရေးတွင် တက်ကြွပြီး နွေးထွေးကာ၊ တခြားသူများကို ကူညီရသည်ကို နှစ်သက်ပြီး၊ ပတ်ဝန်းကျင်ကို စည်းလုံးစေသူများ ဖြစ်ပါသည်။" },
+        ENFJ: { name: "ဆရာ (Protagonist)", desc: "သူတို့သည် စိတ်အားထက်သန်ပြီး စွဲမက်ဖွယ်ကောင်းကာ၊ သူတစ်ပါးကို ကူညီလှုံ့ဆော်ပေးလိုစိတ် ပြင်းပြပြီး၊ အနာဂတ်ကို ကြိုမြင်တတ်ပါသည်။" },
+        ENTJ: { name: "စစ်သူကြီး (Commander)", desc: "သူတို့သည် ခေါင်းဆောင်မှုစွမ်းရည်ရှိပြီး၊ ပြတ်သားသော ဆုံးဖြတ်ချက်များ ချမှတ်နိုင်ကာ၊ ရည်မှန်းချက်ပန်းတိုင်သို့ ရောက်ရှိအောင် စီမံခန့်ခွဲတတ်ပါသည်။" }
+    };
+
+    // ရလဒ်ကို UI တွင် ပြသရန်
+    function displayResult(type) {
+        const result = mbtiDescriptions[type] || { name: "မသိရှိသေးသော ပုံစံ", desc: "သင့်ရဲ့ အဖြေတွေအပေါ် မူတည်ပြီး ဒီပုံစံကို ရရှိပါတယ်။" };
+
+        document.getElementById('final-type').textContent = type;
+        document.getElementById('type-name').textContent = result.name;
+        document.getElementById('type-description').textContent = result.desc;
+
+        testContainer.classList.add('hidden');
+        resultContainer.classList.remove('hidden');
+    }
+
+    // စစ်တမ်းကို ပြန်လည်စတင်ရန်
+    function restartTest() {
+        startTest();
+    }
+
+    // Initialization
+    window.onload = startTest;
+
+</script>
+
+</body>
+</html>
